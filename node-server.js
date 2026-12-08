@@ -58,8 +58,8 @@ app.get("/api/painting", (req, resp) => {
 
 app.get("/api/painting/:id", (req, resp) => {
     const idToFind = req.params.id
-    const matches = paintings.filter(obj => idToFind === obj.paintingsID)
-
+    const matches = paintings.find(obj => obj.paintingID === idToFind)
+    // using find because we need just one thing not mutiple; still used to filter even though we discussed this 
     if (matches.length > 0) {
         resp.json(matches)
     } else {
@@ -67,9 +67,9 @@ app.get("/api/painting/:id", (req, resp) => {
     }
 })
 
-app.get("/api/paintings/gallery/:id", (req, resp) => {
+app.get("/api/painting/gallery/:id", (req, resp) => {
     const galleryId = req.params.galleryID
-    const matches = paintings.filter(obj => galleryId === obj.galleryID)
+    const matches = paintings.filter(obj => obj.galleryID === galleryId)
 
     if (matches.length > 0) {
         resp.json(matches)
@@ -80,7 +80,7 @@ app.get("/api/paintings/gallery/:id", (req, resp) => {
 
 app.get("/api/painting/artist/:id", (req, resp) => {
     const artistId = req.params.artistID
-    const matches = paintings.filter(obj => artistId === obj.artistID)
+    const matches = paintings.filter(obj => obj.artistID === artistId)
 
     if (matches.length > 0) {
         resp.json(matches)
@@ -116,5 +116,20 @@ app.get("/api/painting/tile/:title", (req, resp) => {
         resp.json(matches)
     } else {
         resp.json(jsonMessage(`No painting have ${text} in the title`))
+    }
+})
+
+app.get("/api/galleries", (req, resp) => {
+    resp.json(galleries)
+})
+
+app.get("/api/galleries/:country", (req, resp) => {
+    let country = req.params.GalleryCountry.toLowerCase()
+    const matches = galleries.filter(obj => obj.GalleryCountry.toLowerCase === country)
+
+    if (matches.length > 0) {
+        resp.json(matches)
+    } else {
+        resp.json(jsonMessage(`${country} was not found in the galleries`))
     }
 })
