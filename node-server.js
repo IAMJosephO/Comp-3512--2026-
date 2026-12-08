@@ -7,7 +7,7 @@ const jsonPath = path.join(__dirname, "data", file)
 const content = fs.readFileSync(jsonPath)
 const artists = JSON.parse(content)
 
-const paintingFile = "paintings.json"
+const paintingFile = "paintings-nested.json"
 const paintingPath = path.join(__dirname, "data", paintingFile)
 const paintingContent = fs.readFileSync(paintingPath)
 const paintings = JSON.parse(paintingContent)
@@ -23,9 +23,6 @@ const jsonMessage = (msg) => {
 
 const app = express()
 
-app.get("/api/artists", (req, resp) => {
-    { resp.json(artists) }
-}) // all artists
 
 app.get("/api/artists", (req, resp) => {
     resp.json(artists)
@@ -46,7 +43,13 @@ app.get("/api/artists/year/:min/:max/:country", (req, resp) => {
     const country = req.params.country.toLowerCase()
     let min = req.params.min
     let max = req.params.max
-    const matches = artists.filter(obj => obj.Nationality.toLowerCase() === country)
+    const matches = artists.filter(obj => obj.Nationality.toLowerCase() == country)
+
+    if (min > max) {
+        let swap = min // here want to see if the min is greater than the max, and swap it into the max into another variabe making the old max the new min
+        min = max
+        max = swap
+    }
 
     if (matches.length > 0) {
         resp.json(matches)
@@ -54,23 +57,17 @@ app.get("/api/artists/year/:min/:max/:country", (req, resp) => {
     } else {
         resp.json(jsonMessage(`No artists found from ${country}'s ${min} and ${max}`))
     }
-
-    if (min > max) {
-        let swap = min // here want to see if the min is greater than the max, and swap it into the max into another variabe making the old max the new min
-        min = max
-        max = swap
-    }
 })
 
-app.get("/api/painting", (req, resp) => {
+app.get("/api/paintings", (req, resp) => {
     resp.json(paintings)
 })
 
 app.get("/api/painting/:id", (req, resp) => {
     const idToFind = req.params.id
-    const matches = paintings.find(obj => obj.paintingID === idToFind)
-    // using find because we need just one thing not mutiple; still used to filter even though we discussed this 
-    if (matches.length > 0) {
+    const matches = paintings.find(obj => obj.paintingID == idToFind)
+
+    if (matches) {
         resp.json(matches)
     } else {
         resp.json(jsonMessage(`Painting's id ${idToFind} is not found`))
@@ -78,8 +75,8 @@ app.get("/api/painting/:id", (req, resp) => {
 })
 
 app.get("/api/painting/gallery/:id", (req, resp) => {
-    const galleryId = req.params.galleryID
-    const matches = paintings.filter(obj => obj.galleryID === galleryId)
+    const galleryId = req.params.id
+    const matches = paintings.filter(obj => obj.GalleryID == galleryId)
 
     if (matches.length > 0) {
         resp.json(matches)
@@ -89,8 +86,8 @@ app.get("/api/painting/gallery/:id", (req, resp) => {
 })
 
 app.get("/api/painting/artist/:id", (req, resp) => {
-    const artistId = req.params.artistID
-    const matches = paintings.filter(obj => obj.artistID === artistId)
+    const artistId = req.params.id
+    const matches = paintings.filter(obj => obj.artist.artistID == artistId)
 
     if (matches.length > 0) {
         resp.json(matches)
@@ -102,12 +99,12 @@ app.get("/api/painting/artist/:id", (req, resp) => {
 app.get("/api/painting/year/:min/:max", (req, resp) => {
     let min = req.params.min
     let max = req.params.max
-    const matches = paintings.filter(obj => obj.yearOfWork >= min && obj, yearOfWork <= max)
+    const matches = paintings.filter(obj => obj.yearOfWork >= min && obj.yearOfWork <= max)
 
     if (min > max) {
         let swap = min
         min = max
-        max = min
+        max = swap
     }
 
     if (matches.length > 0) {
@@ -118,9 +115,9 @@ app.get("/api/painting/year/:min/:max", (req, resp) => {
 
 })
 
-app.get("/api/painting/tile/:title", (req, resp) => {
+app.get("/api/painting/title/:text", (req, resp) => {
     let text = req.params.text.toLowerCase()
-    const matches = paintings.filter(obj => obj.title.toLowerCase.includes(text))
+    const matches = paintings.filter(obj => obj.title.toLowerCase().includes(text))
 
     if (matches.length > 0) {
         resp.json(matches)
@@ -134,12 +131,17 @@ app.get("/api/galleries", (req, resp) => {
 })
 
 app.get("/api/galleries/:country", (req, resp) => {
-    let country = req.params.GalleryCountry.toLowerCase()
-    const matches = galleries.filter(obj => obj.GalleryCountry.toLowerCase === country)
+    let country = req.params.country.toLowerCase()
+    const matches = galleries.filter(obj => obj.GalleryCountry.toLowerCase() === country)
 
     if (matches.length > 0) {
         resp.json(matches)
     } else {
         resp.json(jsonMessage(`${country} was not found in the galleries`))
     }
+})
+
+let port = 8080
+app.listen(port, () => {
+    console.log("Server running at port=" + port)
 })
