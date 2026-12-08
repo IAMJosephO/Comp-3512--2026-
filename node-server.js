@@ -77,3 +77,44 @@ app.get("/api/paintings/gallery/:id", (req, resp) => {
         resp.json(jsonMessage(`The gallery id ${galleryId} is not found`))
     }
 })
+
+app.get("/api/painting/artist/:id", (req, resp) => {
+    const artistId = req.params.artistID
+    const matches = paintings.filter(obj => artistId === obj.artistID)
+
+    if (matches.length > 0) {
+        resp.json(matches)
+    } else {
+        resp.json(jsonMessage(`The artist of the painting's id ${artistId} is not found`))
+    }
+})
+
+app.get("/api/painting/year/:min/:max", (req, resp) => {
+    let min = req.params.min
+    let max = req.params.max
+    const matches = paintings.filter(obj => obj.yearOfWork >= min && obj, yearOfWork <= max)
+
+    if (min > max) {
+        let swap = min
+        min = max
+        max = min
+    }
+
+    if (matches.length > 0) {
+        resp.json(matches)
+    } else {
+        resp.json(jsonMessage(`No paintings were found from ${min} and ${max}`))
+    }
+
+})
+
+app.get("/api/painting/tile/:title", (req, resp) => {
+    let text = req.params.text.toLowerCase()
+    const matches = painting.filter(obj => obj.title.toLowerCase.includes(text))
+
+    if (matches.length > 0) {
+        resp.json(matches)
+    } else {
+        resp.json(jsonMessage(`No painting have ${text} in the title`))
+    }
+})
