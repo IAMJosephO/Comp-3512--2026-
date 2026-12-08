@@ -49,8 +49,12 @@ app.get("/api/artists/year/:min/:max/:country", (req, resp) => {
         resp.json(matches)
 
     } else {
-        resp.json(jsonMessage(`No artists found from ${country}`))
+        resp.json(jsonMessage(`No artists found from ${country}'s ${min} and ${max}`))
     }
 
-
+    if (min > max) {
+        let swap = min // here want to see if the min is greater than the max, and swap it into the max into another variabe making the old max the new min
+        min = max
+        max = swap
+    }
 })
