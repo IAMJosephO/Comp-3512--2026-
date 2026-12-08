@@ -2,7 +2,7 @@ const express = require("express")
 const fs = require("fs")
 const path = require("path")
 const file = "artists.json"
-// do for other galleries 
+// do for other galleries -- paintings
 const jsonPath = path.join(__dirname, "data", file)
 const content = fs.readFileSync(jsonPath)
 const artists = JSON.parse(content)
@@ -17,15 +17,8 @@ app.get("/api/artists", (req, resp) => {
     { resp.json(artists) }
 }) // all artists
 
-app.get("/api/artists/:id", (req, resp) => {
-    const idToFind = req.params.id
-    const matches = artists.filter(obj => idToFind === obj.ArtistID)
-
-    if (matches.length > 0) {
-        resp.json(matches)
-    } else {
-        resp.json(jsonMessage(`Artist ${idToFind} not found`))
-    }
+app.get("/api/artists", (req, resp) => {
+    resp.json(artists)
 })
 
 app.get("/api/artists/:country", (req, resp) => {
@@ -56,5 +49,31 @@ app.get("/api/artists/year/:min/:max/:country", (req, resp) => {
         let swap = min // here want to see if the min is greater than the max, and swap it into the max into another variabe making the old max the new min
         min = max
         max = swap
+    }
+})
+
+app.get("/api/painting", (req, resp) => {
+    resp.json(paintings)
+})
+
+app.get("/api/painting/:id", (req, resp) => {
+    const idToFind = req.params.id
+    const matches = paintings.filter(obj => idToFind === obj.paintingsID)
+
+    if (matches.length > 0) {
+        resp.json(matches)
+    } else {
+        resp.json(jsonMessage(`Painting's id ${idToFind} is not found`))
+    }
+})
+
+app.get("/api/paintings/gallery/:id", (req, resp) => {
+    const galleryId = req.params.galleryID
+    const matches = paintings.filter(obj => galleryId === obj.galleryID)
+
+    if (matches.length > 0) {
+        resp.json(matches)
+    } else {
+        resp.json(jsonMessage(`The gallery id ${galleryId} is not found`))
     }
 })
