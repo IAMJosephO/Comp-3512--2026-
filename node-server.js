@@ -7,6 +7,16 @@ const jsonPath = path.join(__dirname, "data", file)
 const content = fs.readFileSync(jsonPath)
 const artists = JSON.parse(content)
 
+const paintingFile = "paintings.json"
+const paintingPath = path.join(__dirname, "data", paintingFile)
+const paintingContent = fs.readFileSync(paintingPath)
+const paintings = JSON.parse(paintingContent)
+
+const galleriesFile = "galleries.json"
+const galleriesPath = path.join(__dirname, "data", galleriesFile)
+const galleriesContent = fs.readFileSync(galleriesPath)
+const galleries = JSON.parse(galleriesContent)
+
 const jsonMessage = (msg) => {
     return { message: msg }
 }
@@ -110,7 +120,7 @@ app.get("/api/painting/year/:min/:max", (req, resp) => {
 
 app.get("/api/painting/tile/:title", (req, resp) => {
     let text = req.params.text.toLowerCase()
-    const matches = painting.filter(obj => obj.title.toLowerCase.includes(text))
+    const matches = paintings.filter(obj => obj.title.toLowerCase.includes(text))
 
     if (matches.length > 0) {
         resp.json(matches)
