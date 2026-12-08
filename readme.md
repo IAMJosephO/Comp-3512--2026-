@@ -16,7 +16,7 @@ The results given back to the user are all records, different ids, gallery, arti
 ## How to Run
 1. Install "npm install" through a terminal
 2. Run "node node-server.js" inside the terminal
-3. Open "http://localhost:8080" followed by a testing link at the end
+3. Open `https://comp-3512-2026.onrender.com` followed by a testing link at the end
 
 ## Test Links 
 **Paintings**
